@@ -23,6 +23,8 @@
 [docs/PUBLIC_API.md](./docs/PUBLIC_API.md) に確定しています。
 hersona との並置規約と統合実験(state_block 並置で人格維持の明確な劣化なし、2 シナリオ n=6/n=4)
 は [docs/INTEGRATION.md](./docs/INTEGRATION.md) にまとめています。
+設計を外部研究(感情モデル・LLM エージェント・評価ベンチ・EU AI Act)に照らした
+調査と、未決事項への判断材料は [docs/RESEARCH.md](./docs/RESEARCH.md)(日本語)にあります。
 
 amygdala 本体に実行時のハード依存はありません(標準ライブラリのみ)。
 `pip install amygdala` はバックエンド非依存のコアだけを入れ、記憶基盤は

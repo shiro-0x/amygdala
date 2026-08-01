@@ -32,6 +32,10 @@ The hersona coexistence convention and the integration experiment (no
 clear degradation in persona maintenance with the state block appended;
 two scenarios, n=6/n=4) are
 documented in [docs/INTEGRATION.md](./docs/INTEGRATION.md).
+A survey placing the design against outside research (emotion models, LLM
+agent architectures, evaluation benchmarks, the EU AI Act) plus decision
+material for the open questions is in
+[docs/RESEARCH.md](./docs/RESEARCH.md) (Japanese).
 
 ## The core idea: two-stage ranking
 
