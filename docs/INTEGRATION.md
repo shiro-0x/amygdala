@@ -106,6 +106,35 @@ system prompt の命令として漏れる事例はなく、A+S 条件では関�
 目視で確認できた。悪い数字も含め全 run を `results_hersona_integration/` に
 保存してある。
 
+## Hermes Agent（Sona × Telegram）
+
+Gateway の `run.py` を直接編集しない。Hermes 本体の更新で注入口が消える。
+
+代わりにこのリポジトリの `hermes-plugin/` をプロファイルの plugin ディレクトリへ
+置き、`pre_llm_call` で記録する。
+
+```bash
+# 1. Gateway と同じ Python に入れる（import できないと黙って記録しない）
+uv pip install --python ~/.hermes/hermes-agent/venv/bin/python -e .
+
+# 2. Sona プロファイルだけにプラグインを置く
+ln -sfn "$(pwd)/hermes-plugin" \
+  ~/.hermes/profiles/sona/plugins/amygdala-telegram
+
+# 3. 有効化（sona の config のみ）
+HERMES_HOME=~/.hermes/profiles/sona hermes plugins enable amygdala-telegram
+
+# 4. Gateway を外から再起動
+hermes gateway restart
+# または Telegram で /restart
+```
+
+ゲート: `platform == telegram` かつ `Path(HERMES_HOME).name == sona`。
+CLI・他プロファイル・他チャネルは記録も注入もしない。
+
+検証: 1 Telegram ターン後に `amygdala.db` の `emotion` 行が増えること。
+ヘルパーの単体成功だけでは本番記録の証明にしない。
+
 ## 制約と今後
 
 - claude CLI 経由の生成は raw API と条件が異なる(CLI ハーネスの

@@ -4,6 +4,16 @@
 バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 公開 API の定義は [docs/PUBLIC_API.md](./docs/PUBLIC_API.md)。
 
+## [1.4.0] - 2026-08-18
+
+### Added
+- Hermes 向け Telegram 橋: `amygdala/hermes_telegram.py` と
+  `hermes-plugin/`。`pre_llm_call` で記録+state_block 注入。
+  対象は `HERMES_HOME` の末尾が `sona` かつ `platform==telegram` のみ。
+  Gateway コアへのパッチはしない（Hermes 更新で消える経路を廃止）。
+- パートナー ID は Telegram user/chat を SHA-256 短縮ハッシュ。生 ID は
+  state_block に出さない。失敗時は空文字（fail-open）。
+
 ## [1.3.0] - 2026-07-17
 
 ### Added

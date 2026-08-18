@@ -113,6 +113,12 @@ router.export_state(partner_id="user_42")
 `python benchmarks/eval_rerank.py` で再現できます(結果:
 [benchmarks/results.json](./benchmarks/results.json))。
 
+## Hermes（Sona の Telegram のみ）
+
+コアの `gateway/run.py` は触らない。`hermes-plugin/` を Sona プロファイルへ
+symlink し、Gateway と同じ venv に `pip install -e .` する。
+手順は [docs/INTEGRATION.md](./docs/INTEGRATION.md) の Hermes 節。
+
 ## 開発
 
 ```bash

@@ -1,0 +1,7 @@
+name: amygdala-telegram
+version: 1.4.0
+description: "Sona Telegram only — record amygdala emotion/affinity and inject a state block via pre_llm_call. Does not patch Hermes core."
+author: "shiro-0x"
+hooks:
+  - pre_gateway_dispatch
+  - pre_llm_call

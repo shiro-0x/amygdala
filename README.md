@@ -135,6 +135,12 @@ synergy/antagonism, `milestone_detector=` auto-records milestones, and
 `weights_selector=` / `recall(..., weights=...)` switch rerank weights per
 context. See [docs/PUBLIC_API.md](./docs/PUBLIC_API.md).
 
+## Hermes (Sona Telegram only)
+
+Do not patch `gateway/run.py`. Symlink `hermes-plugin/` into the Sona
+profile and install this package into the Gateway venv. See the Hermes
+section in [docs/INTEGRATION.md](./docs/INTEGRATION.md).
+
 ## Development
 
 ```bash
