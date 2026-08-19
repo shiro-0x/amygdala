@@ -120,6 +120,7 @@ def test_plugin_hooks_gate_and_inject(tmp_path: Path, monkeypatch):
         user_message="嬉しいね",
         platform="telegram",
         sender_id="uid-9",
+        session_id="agent:main:telegram:dm:cid-9",
     )
     assert injected is not None
     assert "context" in injected
@@ -128,3 +129,39 @@ def test_plugin_hooks_gate_and_inject(tmp_path: Path, monkeypatch):
 
     skipped = plugin.on_pre_llm_call(user_message="hi", platform="cli")
     assert skipped is None
+
+
+def test_plugin_keeps_sender_context_isolated(tmp_path: Path, monkeypatch):
+    import sys
+
+    plugin_dir = Path(__file__).resolve().parent.parent / "hermes-plugin"
+    sys.path.insert(0, str(plugin_dir.parent))
+    from importlib.machinery import SourceFileLoader
+
+    plugin = SourceFileLoader(
+        "amygdala_hermes_plugin_isolation",
+        str(plugin_dir / "__init__.py"),
+    ).load_module()
+
+    home = tmp_path / "sona"
+    home.mkdir()
+    monkeypatch.setenv("HERMES_HOME", str(home))
+
+    for uid, cid in (("uid-a", "cid-a"), ("uid-b", "cid-b")):
+        event = SimpleNamespace(
+            source=SimpleNamespace(platform="telegram", user_id=uid, chat_id=cid)
+        )
+        plugin.on_pre_gateway_dispatch(event)
+
+    first = plugin.on_pre_llm_call(
+        user_message="嬉しい",
+        platform="telegram",
+        sender_id="uid-a",
+    )
+    second = plugin.on_pre_llm_call(
+        user_message="悲しい",
+        platform="telegram",
+        sender_id="uid-b",
+    )
+    assert first and second
+    assert first["context"] != second["context"]

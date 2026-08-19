@@ -27,13 +27,25 @@ def test_partner_boost_end_to_end(router):
     assert hits[0].score > hits[1].score
 
 
-def test_recall_before_estimation_uses_neutral(router):
+def test_recall_before_estimation_uses_neutral(tmp_path, monkeypatch):
     """FR-2.1: 感情未推定でも neutral 既定で recall が動く。"""
-    router.remember("まだ推定されていない出来事")
-    # drain しない(未推定のまま)
-    hits = router.recall("出来事")
-    assert len(hits) == 1
-    assert hits[0].emotion.is_neutral()
+    from amygdala.worker import EmotionWorker
+
+    # The production worker is asynchronous; stop it before constructing the
+    # router so this test observes the actual pre-estimation state, not a race.
+    monkeypatch.setattr(EmotionWorker, "start", lambda self: None)
+    r = MemoryRouter(
+        InMemoryCore(),
+        db_path=str(tmp_path / "amygdala.db"),
+        classifier=lambda _t: Emotion(joy=1.0, neutral=0.0),
+    )
+    try:
+        r.remember("まだ推定されていない出来事")
+        hits = r.recall("出来事")
+        assert len(hits) == 1
+        assert hits[0].emotion.is_neutral()
+    finally:
+        r.close()
 
 
 def test_stm_boundary_excludes_recent(router):

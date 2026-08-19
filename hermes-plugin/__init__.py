@@ -3,7 +3,17 @@ from __future__ import annotations
 
 from typing import Any
 
-_last_ids: dict[str, str] = {}
+# Keep context keyed by sender: concurrent Telegram messages must not borrow
+# another sender's chat from one process-global "last" event.
+_sender_chats: dict[str, str] = {}
+
+
+def _session_chat_id(session_id: str | None) -> str | None:
+    """Extract the chat id from a normalized Telegram DM session key."""
+    parts = str(session_id or "").split(":")
+    if len(parts) >= 5 and parts[2] == "telegram" and parts[3] == "dm":
+        return parts[4] or None
+    return None
 
 
 def _event_ids(event: Any) -> tuple[str | None, str | None]:
@@ -25,10 +35,8 @@ def on_pre_gateway_dispatch(event: Any = None, **_kwargs: Any) -> None:
         if platform != "telegram":
             return None
         user_id, chat_id = _event_ids(event)
-        if user_id:
-            _last_ids["user_id"] = user_id
-        if chat_id:
-            _last_ids["chat_id"] = chat_id
+        if user_id and chat_id:
+            _sender_chats[user_id] = chat_id
     except Exception:
         return None
     return None
@@ -38,13 +46,16 @@ def on_pre_llm_call(
     user_message: str = "",
     platform: str = "",
     sender_id: str | None = None,
+    session_id: str | None = None,
     **_kwargs: Any,
 ) -> dict[str, str] | None:
     try:
         from amygdala.hermes_telegram import record_and_state_block
 
-        user_id = _last_ids.get("user_id") or sender_id
-        chat_id = _last_ids.get("chat_id")
+        user_id = sender_id
+        chat_id = _session_chat_id(session_id)
+        if chat_id is None and user_id:
+            chat_id = _sender_chats.get(user_id)
         block = record_and_state_block(
             user_message,
             user_id,
